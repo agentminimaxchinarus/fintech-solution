@@ -1,0 +1,83 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS",
+    "buildCommand": "echo 'Building microservices...'"
+  },
+  "deploy": {
+    "numReplicas": 1,
+    "sleepApplication": false,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  },
+  "services": {
+    "api-gateway": {
+      "source": "src/api-gateway",
+      "build": {
+        "builder": "DOCKERFILE",
+        "dockerfilePath": "src/api-gateway/Dockerfile"
+      },
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "8080",
+        "DATABASE_URL": "${{Postgres.DATABASE_URL}}",
+        "REDIS_URL": "${{Redis.REDIS_URL}}",
+        "KAFKA_BROKERS": "${{KAFKA_BROKERS}}"
+      },
+      "healthcheck": {
+        "path": "/health",
+        "interval": 30,
+        "timeout": 10
+      }
+    },
+    "payments-service": {
+      "source": "src/acquiring-gateway",
+      "build": {
+        "builder": "DOCKERFILE",
+        "dockerfilePath": "src/acquiring-gateway/Dockerfile"
+      },
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "8081",
+        "DATABASE_URL": "${{Postgres.DATABASE_URL}}",
+        "REDIS_URL": "${{Redis.REDIS_URL}}"
+      }
+    },
+    "user-service": {
+      "source": "src/wallets-service",
+      "build": {
+        "builder": "DOCKERFILE",
+        "dockerfilePath": "src/wallets-service/Dockerfile"
+      },
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "8082",
+        "DATABASE_URL": "${{Postgres.DATABASE_URL}}"
+      }
+    },
+    "settlement-service": {
+      "source": "src/settlement-hub",
+      "build": {
+        "builder": "DOCKERFILE",
+        "dockerfilePath": "src/settlement-hub/Dockerfile"
+      },
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "8083",
+        "DATABASE_URL": "${{Postgres.DATABASE_URL}}"
+      }
+    },
+    "aml-service": {
+      "source": "src/aml-kyb-service",
+      "build": {
+        "builder": "DOCKERFILE",
+        "dockerfilePath": "src/aml-kyb-service/Dockerfile"
+      },
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "8084",
+        "DATABASE_URL": "${{Postgres.DATABASE_URL}}"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1761816026190,
+      "tag": "20251030092026_married_northstar",
+      "breakpoints": true
+    }
+  ]
+}
